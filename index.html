@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Himansi Ji</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Background Image Layer */
+        #bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://i.ibb.co/213rQjLN/himansi.jpg'); 
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            z-index: 0;
+        }
+
+        /* Dark overlay */
+        #overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5); 
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            background: transparent;
+        }
+
+        #ui-layer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        #countdown {
+            font-size: 9rem;
+            font-weight: bold;
+            color: #0f0;
+            text-shadow: 0 0 30px #0f0;
+        }
+
+        .text {
+            font-size: 3.5rem;
+            font-weight: 900;
+            opacity: 0;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 100vw;
+            color: white;
+            text-shadow: 0 0 20px rgba(0,0,0,1);
+            display: none;
+            text-align: center;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .show-text {
+            display: block;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .fly-away {
+            transform: translate(-50%, -150%) scale(0.8);
+            opacity: 0;
+        }
+
+        .final-text {
+            color: #ff69b4;
+            text-shadow: 0 0 20px #ff69b4, 0 0 40px #000;
+        }
+
+        @media (max-width: 600px) {
+            .text { font-size: 2.2rem; }
+            #countdown { font-size: 6rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-image"></div>
+    <div id="overlay"></div>
+    <canvas id="canvas"></canvas>
+
+    <div id="ui-layer">
+        <div id="countdown">3</div>
+        <h1 id="wish1" class="text">Happy Birthday Himansi Ji 🍰🎂</h1>
+        <h1 id="wish2" class="text final-text">Enjoy Your Special Day! 💞✨</h1>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const bgImg = document.getElementById('bg-image');
+        const overlay = document.getElementById('overlay');
+        
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // --- MATRIX EFFECT ---
+        const nums = "0123456789HIMANSI01";
+        const fontSize = 18;
+        let columns = Math.floor(canvas.width / fontSize);
+        let drops = Array(columns).fill(1);
+
+        function drawMatrix() {
+            // Matrix background black hona chahiye jab tak countdown hai
+            ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = "#0f0";
+            ctx.font = fontSize + "px monospace";
+            for (let i = 0; i < drops.length; i++) {
+                const text = nums.charAt(Math.floor(Math.random() * nums.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+
+        // --- FIREWORKS ---
+        let particles = [];
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y; this.color = color;
+                this.velocity = { x: (Math.random() - 0.5) * 12, y: (Math.random() - 0.5) * 12 };
+                this.alpha = 1;
+                this.friction = 0.95;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.015;
+            }
+        }
+
+        function createFirework() {
+            const px = Math.random() * canvas.width;
+            const py = Math.random() * (canvas.height / 2.5);
+            const color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+            for (let i = 0; i < 60; i++) particles.push(new Particle(px, py, color));
+        }
+
+        let mode = "hacker"; 
+        function animate() {
+            if (mode === "hacker") {
+                drawMatrix();
+            } else {
+                // Fireworks mode: Clear canvas to see photo
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, i) => {
+                    if (p.alpha > 0) { p.update(); p.draw(); }
+                    else { particles.splice(i, 1); }
+                });
+            }
+            requestAnimationFrame(animate);
+        }
+        
+        // Start animation immediately
+        animate();
+
+        // --- COUNTDOWN LOGIC ---
+        let countdownValue = 3;
+        const countdownEl = document.getElementById('countdown');
+
+        const timer = setInterval(() => {
+            countdownValue--;
+            if (countdownValue > 0) {
+                countdownEl.innerText = countdownValue;
+            } else {
+                clearInterval(timer);
+                startCelebration();
+            }
+        }, 1000);
+
+        function startCelebration() {
+            countdownEl.style.display = "none";
+            
+            // Photo show karo
+            bgImg.style.opacity = "1";
+            overlay.style.opacity = "1";
+            
+            // Mode change to fireworks
+            mode = "fireworks";
+            
+            // Start fireworks interval
+            setInterval(createFirework, 600);
+
+            // Show Wishes
+            setTimeout(() => {
+                const wish1 = document.getElementById('wish1');
+                wish1.classList.add('show-text');
+                setTimeout(() => {
+                    wish1.classList.add('fly-away');
+                    setTimeout(() => {
+                        document.getElementById('wish2').classList.add('show-text');
+                    }, 1000);
+                }, 4000);
+            }, 500);
+        }
+
+        // Click for extra fireworks
+        window.addEventListener('mousedown', (e) => {
+            if(mode === "fireworks") {
+                const color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+                for (let i = 0; i < 60; i++) particles.push(new Particle(e.clientX, e.clientY, color));
+            }
+        });
+    </script>
+</body>
+</html>
